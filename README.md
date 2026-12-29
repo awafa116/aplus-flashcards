@@ -5,7 +5,7 @@ Flashcards for every acronym in the CompTIA A+ 220-1201 exam objectives (v4.0), 
 ## Host on GitHub Pages
 
 1. Create a public repository on GitHub.
-2. Choose **Add file > Upload files** and upload `index.html` and `cards.js` to the top level.
+2. Choose **Add file > Upload files** and upload all the files to the top level.
 3. Go to **Settings > Pages**, pick **Deploy from a branch**, then `main` and `/ (root)`, and save.
 4. After a minute or so the app is live at `https://awafa116.github.io/aplus-flashcards/`.
 
