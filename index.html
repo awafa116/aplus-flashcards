@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>A+ acronym flashcards</title>
-<meta name="claude:search" content="Flashcards for every acronym in the CompTIA A+ Core 1 (220-1201) objectives. Tap a card to flip it, swipe to the next, search the full list, and take a three-question multiple-choice test on each acronym. Blue page with a white card topped by eight colored network-cable wires.">
+<meta name="claude:search" content="Study app for CompTIA A+ Core 1 (220-1201): acronym flashcards, an exam objectives checklist with notes, and a review list. Tap a card to flip it, swipe to the next, search the full list, and take a three-question multiple-choice test on each acronym. Blue page with a white card topped by eight colored network-cable wires.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1746c4" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0b1638" media="(prefers-color-scheme: dark)">
@@ -14,93 +14,30 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@600;700&display=swap">
-<style>
-:root{color-scheme:light dark;
-  --bg:light-dark(#1746c4,#0b1638);--on:#fff;--press:light-dark(#0f35a0,#1c2c5e);
-  --card:light-dark(#fff,#18244d);--ink:light-dark(#111a33,#f1f4ff);--soft:light-dark(#4b5570,#b6c0e0);
-  --line:light-dark(#d3d9e8,#3b4a7d);--go:#ff8b3d;--goink:#1d1006;
-  --ok:light-dark(#12703a,#7be0a2);--okbg:light-dark(#e0f5e8,#143d30);
-  --no:light-dark(#b3201c,#ffaaa4);--nobg:light-dark(#fde6e4,#4a2036);
-  --head:"Saira Semi Condensed","Arial Narrow",system-ui,sans-serif}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-[hidden]{display:none!important}
-html{height:100%;overflow-x:clip;-webkit-text-size-adjust:100%}
-body{margin:0;min-height:100%;background:var(--bg);color:var(--on);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;
-  padding:env(safe-area-inset-top) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
-.wrap{max-width:560px;margin:auto;min-height:calc(100svh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom));display:flex;flex-direction:column}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0}
-h1,h2,h3{font-family:var(--head);line-height:1.12;margin:0;text-wrap:balance}
-h1{font-size:23px}
-button,input{font:inherit;color:inherit}
-button{min-height:48px;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;background:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-button:focus-visible,input:focus-visible,h2:focus-visible{outline:3px solid var(--go);outline-offset:2px}
-h2:focus{outline-offset:4px}
-.bar{background:var(--press);color:var(--on);font-weight:600}
-.go{background:var(--go);color:var(--goink);font-weight:700}
-.line{border:2px solid var(--line);font-weight:600}
-main{flex:1;display:flex;flex-direction:column}
-#cardView{flex:1;display:flex;flex-direction:column;gap:14px}
-
-/* Flip card: both faces share one grid cell, so the card grows with its text */
-#swipe{flex:1;display:grid;perspective:1400px;touch-action:pan-y;min-height:340px}
-#card{display:grid;transform-style:preserve-3d;transition:transform .45s cubic-bezier(.3,.7,.3,1)}
-#card.back{transform:rotateY(180deg)}
-.face{grid-area:1/1;background:var(--card);color:var(--ink);border-radius:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;display:flex;flex-direction:column}
-#front{padding:0;container-type:inline-size;align-items:center;text-align:center;width:100%;min-height:0}
-#front:focus-visible{outline-offset:-6px}
-#back{transform:rotateY(180deg);padding:22px 20px 20px;cursor:pointer}
-.wires{align-self:stretch;height:30%;min-height:90px;display:flex;justify-content:center;gap:2.2%;padding:0 9%}
-.wires i{flex:1;max-width:30px;border-radius:0 0 5px 5px;background:var(--w);position:relative;box-shadow:inset -5px 0 0 #0002}
-.wires i.s{background:repeating-linear-gradient(160deg,#f4f5f7 0 16px,var(--w) 16px 25px)}
-.wires i::after{content:"";position:absolute;inset:auto 22% -16px;height:16px;background:linear-gradient(90deg,#e9b872,#b56f35);border-radius:0 0 3px 3px}
-#big{margin:auto 0;padding:24px 12px 8px;font:700 min(34cqi,calc(118cqi/var(--n)),26svh)/1 var(--head);white-space:nowrap}
-#front small{padding:0 0 22px;font-size:15px;color:var(--soft)}
-#back .ab{font:700 19px/1.2 var(--head);color:var(--soft)}
-#back h2{font-size:27px;margin:4px 0 12px;overflow-wrap:break-word}
-#back p{margin:0 0 14px}
-.note{font-size:15px;line-height:1.45;border:1.5px dashed var(--line);border-radius:10px;padding:10px 12px;color:var(--soft)}
-#start{width:100%;margin-top:auto}
-#best{font-size:15px;color:var(--soft);text-align:center;margin:10px 0 0!important}
-nav{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
-nav button{padding-inline:6px}
-[aria-pressed=true]{background:var(--on);color:#111a33}
-#pos{text-align:center;font-size:15px;margin:0;font-variant-numeric:tabular-nums}
-
-.panel{background:var(--card);color:var(--ink);border-radius:18px;padding:20px;margin-bottom:12px}
-#quizView h2{font-size:22px;line-height:1.28;margin:8px 0 18px;text-wrap:pretty}
-.step{color:var(--soft);font-size:15px;margin:0}
-.opts{display:grid;gap:10px}
-.opts button{border:2px solid var(--line);text-align:left;display:flex;gap:10px;justify-content:space-between;align-items:center;line-height:1.35;overflow-wrap:anywhere;opacity:1;color:var(--ink)}
-.opts b{flex:none;font-size:14px}
-.opts .ok{border-color:var(--ok);background:var(--okbg);color:var(--ok);font-weight:600}
-.opts .no{border-color:var(--no);background:var(--nobg);color:var(--no)}
-.opts button:disabled{cursor:default}
-.why{margin:16px 0}
-.why strong{display:block}
-.end{display:grid;gap:10px;margin-top:20px}
-.score{font:700 72px/1 var(--head);margin:10px 0 0}
-#quizView .go{width:100%}
-
-#q{width:100%;min-height:50px;border:0;border-radius:10px;padding:10px 14px;background:var(--card);color:var(--ink);font-size:17px}
-#q::placeholder{color:var(--soft);opacity:1}
-#count{font-size:15px;margin:10px 0}
-#list{list-style:none;margin:0;padding:0;background:var(--card);color:var(--ink);border-radius:18px;overflow:hidden}
-#list li+li{border-top:1px solid var(--line)}
-#list button{width:100%;border-radius:0;display:grid;grid-template-columns:94px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;padding:11px 14px;line-height:1.3}
-#list button:focus-visible{outline-offset:-4px}
-#list b{font:700 19px/1.1 var(--head)}
-#list span{font-size:15px;color:var(--soft);overflow-wrap:break-word}
-#list em{font-style:normal;font-size:14px;color:var(--ok);font-weight:600}
-footer{font-size:13px;line-height:1.4;text-align:center;padding-top:14px}
-@media(hover:hover){.bar:hover{filter:brightness(1.2)}[aria-pressed=true]:hover{filter:none}.go:hover{filter:brightness(1.07)}.opts button:enabled:hover,#list button:hover{background:light-dark(#edf1fc,#23326a)}}
-@media(prefers-reduced-motion:reduce){#card{transition:none}}
-</style>
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
-<div class="wrap">
+<svg hidden>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-cards" viewBox="0 0 24 24"><rect x="3" y="7" width="13" height="14" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v12"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="m3 6 2 2 3-4M3 17l2 2 3-4M12 6h9M12 17h9"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 22V4"/><path d="M5 4h14l-3.5 5L19 14H5z"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><path d="M5 3h14a1 1 0 0 1 1 1v11l-5 6H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM15 21v-6h5M8 8h8M8 12h5"/></symbol>
+  <symbol id="i-sync" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14-4L3 10M3 4v6h6M4 13a8 8 0 0 0 14 4l3-3M21 20v-6h-6"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+</svg>
+<nav id="side" aria-label="Main">
+  <p class="brand">A+ Core 1 study</p>
+  <a id="navCards" href="#"><svg><use href="#i-cards"/></svg><span>Flashcards</span></a>
+  <a id="navObj" href="#objectives"><svg><use href="#i-list"/></svg><span>Objectives</span><span class="count" id="objPct"></span></a>
+  <a id="navRev" href="#review"><svg><use href="#i-flag"/></svg><span>Review</span><span class="count" id="revCount"></span></a>
+  <button id="syncBtn"><svg><use href="#i-sync"/></svg><span>Sync devices<small id="syncState"></small></span></button>
+</nav>
+<div id="shade" hidden></div>
+<div class="wrap" id="wrap">
   <header>
-    <h1>A+ Core 1 acronyms</h1>
+    <button class="bar icon" id="menuBtn" aria-label="Open menu" aria-controls="side" aria-expanded="false"><svg><use href="#i-menu"/></svg></button>
+    <h1 id="title">Flashcards</h1>
     <button class="bar" id="top">Browse all</button>
   </header>
   <main>
@@ -119,13 +56,15 @@ footer{font-size:13px;line-height:1.4;text-align:center;padding-top:14px}
           <button class="go" id="start">Start 3-question test</button>
           <p id="best"></p>
         </div>
-      </div></div>
+      </div>
+      <button id="flag" class="icon" aria-pressed="false" aria-label="Flag for review" title="Flag for review"><svg class="f"><use href="#i-flag"/></svg></button>
+      </div>
       <p id="pos" aria-live="polite"></p>
-      <nav aria-label="Cards">
+      <div class="ctl">
         <button class="bar" id="prev">Previous</button>
         <button class="bar" id="mix" aria-pressed="false">Shuffle</button>
         <button class="bar" id="next">Next</button>
-      </nav>
+      </div>
     </section>
     <section id="quizView" hidden><div class="panel" id="quiz"></div></section>
     <section id="browseView" hidden>
@@ -134,164 +73,59 @@ footer{font-size:13px;line-height:1.4;text-align:center;padding-top:14px}
       <ul id="list"></ul>
       <footer>Acronyms from the CompTIA A+ 220-1201 objectives, version 4.0. Questions are original exam-style practice, not actual exam questions. Not affiliated with CompTIA.</footer>
     </section>
+    <section id="objView" hidden>
+      <div class="sum"><span id="objSum"></span><div class="meter"><i id="objBar"></i></div></div>
+      <div id="domains"></div>
+      <footer>From the CompTIA A+ 220-1201 exam objectives, version 4.0. Not affiliated with CompTIA.</footer>
+    </section>
+    <section id="secView" hidden>
+      <a class="backlink" id="secBack"><svg><use href="#i-next"/></svg><span></span></a>
+      <h2 id="secName" tabindex="-1"></h2>
+      <div class="sum"><span id="secSum"></span><div class="meter"><i id="secBar"></i></div></div>
+      <p class="tip">Hold an item, or right-click it, to flag it for review or add a note.</p>
+      <div class="tree" id="tree"></div>
+      <div class="pair"><button class="bar" id="secPrev">Previous section</button><button class="bar" id="secNext">Next section</button></div>
+    </section>
+    <section id="revView" hidden>
+      <div class="pills" id="pills" role="group" aria-label="Show"></div>
+      <ul class="rev" id="revList"></ul>
+    </section>
   </main>
 </div>
-<script src="cards.js"></script>
-<script>
-{
-const $ = id => document.getElementById(id);
-const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
-const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const calm = matchMedia('(prefers-reduced-motion: reduce)');
-
-// Progress is kept in this browser only; the app still works if storage is blocked.
-const KEY = 'aplus-core1';
-let saved = { best: {}, last: '' };
-try { saved = { ...saved, ...JSON.parse(localStorage.getItem(KEY)) }; } catch {}
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch {} };
-
-CARDS.forEach(c => c.id = c.acronym.toLowerCase().replace(/[^a-z0-9-]/g, ''));
-const byId = Object.fromEntries(CARDS.map(c => [c.id, c]));
-let order = [...CARDS], cur = byId[saved.last] || CARDS[0], view = '', listY = 0, pushed = false;
-
-/* ---------- Cards ---------- */
-function flip(on, animate = true) {
-  const k = $('card');
-  if (!animate) k.style.transition = 'none';
-  k.classList.toggle('back', on);
-  $('front').inert = on; $('back').inert = !on;
-  if (!animate) { k.offsetWidth; k.style.transition = ''; }
-}
-function drawCard() {
-  $('big').textContent = $('ab').textContent = cur.acronym;
-  $('big').style.setProperty('--n', cur.acronym.length);
-  $('name').textContent = cur.name;
-  $('desc').textContent = cur.description;
-  $('note').textContent = cur.note || ''; $('note').hidden = !cur.note;
-  const b = saved.best[cur.id];
-  $('best').textContent = b == null ? '' : `Best score: ${b} of ${cur.questions.length}`;
-  $('best').hidden = b == null;
-  $('pos').textContent = `${order.indexOf(cur) + 1} of ${order.length}`;
-}
-function setCard(c) { cur = c; saved.last = c.id; save(); flip(false, false); drawCard(); }
-function step(d) {
-  const n = order.length;
-  setCard(order[(order.indexOf(cur) + d + n) % n]);
-  history.replaceState(null, '', '#' + cur.id);
-  scrollTo(0, 0);
-  if (!calm.matches) $('swipe').animate([{ transform: `translateX(${d * 40}px)`, opacity: .3 }, { transform: 'none', opacity: 1 }], { duration: 200, easing: 'ease-out' });
-}
-$('front').onclick = () => { if (!dragged) { flip(true); $('name').focus({ preventScroll: true }); } };
-$('back').onclick = e => { if (!dragged && !e.target.closest('button') && !String(getSelection())) { flip(false); $('front').focus({ preventScroll: true }); } };
-$('prev').onclick = () => step(-1);
-$('next').onclick = () => step(1);
-$('mix').onclick = () => {
-  const on = $('mix').getAttribute('aria-pressed') !== 'true';
-  $('mix').setAttribute('aria-pressed', on);
-  order = on ? [cur, ...shuffle(CARDS.filter(c => c !== cur))] : [...CARDS];
-  drawCard();
-};
-$('start').onclick = () => { if (!dragged) { pushed = true; location.hash = 'quiz-' + cur.id; } };
-
-let from = null, dragged = false;
-const sw = $('swipe');
-sw.addEventListener('pointerdown', e => { dragged = false; from = e.isPrimary && e.pointerType !== 'mouse' ? { x: e.clientX, y: e.clientY } : null; });
-sw.addEventListener('pointermove', e => {
-  if (!from) return;
-  const dx = e.clientX - from.x;
-  if (Math.abs(dx) > 10) dragged = true;
-  if (dragged) sw.style.transform = `translateX(${dx * .5}px)`;
-});
-const drop = e => {
-  if (!from) return;
-  const dx = e.clientX - from.x; from = null; sw.style.transform = '';
-  if (e.type === 'pointerup' && Math.abs(dx) > 50) step(dx < 0 ? 1 : -1);
-};
-sw.addEventListener('pointerup', drop); sw.addEventListener('pointercancel', drop);
-addEventListener('keydown', e => {
-  if (view !== 'card' || e.altKey || e.ctrlKey || e.metaKey) return;
-  if (e.key === 'ArrowRight') step(1); else if (e.key === 'ArrowLeft') step(-1);
-});
-
-/* ---------- Test ---------- */
-function startQuiz() {
-  const qs = shuffle(cur.questions), card = cur; let i = 0, score = 0;
-  const ask = () => {
-    const q = qs[i], h = el('h2', { textContent: q.q, tabIndex: -1 }), opts = el('div', { className: 'opts' });
-    const why = el('div', { className: 'why' }); why.setAttribute('role', 'status');
-    const next = el('button', { className: 'go', textContent: i + 1 < qs.length ? 'Next question' : 'See result', hidden: true, onclick: () => { i++; i < qs.length ? ask() : done(); } });
-    shuffle([q.answer, ...q.wrong]).forEach(t => {
-      const b = el('button', {}, el('span', { textContent: t }));
-      b.onclick = () => {
-        const right = t === q.answer; if (right) score++;
-        for (const o of opts.children) {
-          o.disabled = true;
-          if (o.firstChild.textContent === q.answer) { o.className = 'ok'; o.append(el('b', { textContent: 'Correct' })); }
-          else if (o === b) { o.className = 'no'; o.append(el('b', { textContent: 'Your answer' })); }
-        }
-        why.append(el('strong', { textContent: right ? 'Correct.' : 'Not quite.' }), q.why);
-        next.hidden = false; next.focus({ preventScroll: true });
-        next.scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' });
-      };
-      opts.append(b);
-    });
-    show(el('p', { className: 'step', textContent: `${card.acronym}: question ${i + 1} of ${qs.length}` }), h, opts, why, next);
-    h.focus({ preventScroll: true });
-  };
-  const done = () => {
-    saved.best[card.id] = Math.max(score, saved.best[card.id] ?? 0); save();
-    const h = el('h2', { tabIndex: -1, textContent: score === qs.length ? `You know ${card.acronym}.` : `Review ${card.acronym} and try again.` });
-    show(el('p', { className: 'step', textContent: card.name }), el('p', { className: 'score', textContent: `${score}/${qs.length}` }), h,
-      el('div', { className: 'end' },
-        el('button', { className: 'go', textContent: 'Next card', onclick: () => { cur = order[(order.indexOf(card) + 1) % order.length]; location.replace('#' + cur.id); } }),
-        el('button', { className: 'line', textContent: 'Retake test', onclick: startQuiz }),
-        el('button', { className: 'line', textContent: 'Back to card', onclick: leave })));
-    h.focus({ preventScroll: true });
-  };
-  const show = (...k) => { $('quiz').replaceChildren(...k); scrollTo(0, 0); };
-  ask();
-}
-const leave = () => { if (pushed) history.back(); else location.replace('#' + cur.id); };
-
-/* ---------- Browse ---------- */
-function drawList() {
-  const t = $('q').value.trim().toLowerCase(), flat = t.replace(/[^a-z0-9]/g, '');
-  const rank = c => { const a = c.acronym.toLowerCase().replace(/[^a-z0-9]/g, ''); return !t ? 0 : a === flat ? 0 : flat && a.startsWith(flat) ? 1 : flat && a.includes(flat) ? 2 : c.name.toLowerCase().includes(t) ? 3 : 9; };
-  const hits = CARDS.map(c => [rank(c), c]).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0]).map(x => x[1]);
-  const passed = CARDS.filter(c => saved.best[c.id] === c.questions.length).length;
-  $('count').textContent = t ? (hits.length ? `${hits.length} found` : `Nothing matches "${$('q').value.trim()}". Try fewer letters.`) : `${CARDS.length} acronyms, ${passed} with a perfect test score`;
-  $('list').replaceChildren(...hits.map(c => {
-    const b = saved.best[c.id];
-    return el('li', {}, el('button', { onclick: () => { location.hash = c.id; } },
-      el('b', { textContent: c.acronym }), el('span', { textContent: c.name }), el('em', { textContent: b == null ? '' : `${b}/${c.questions.length}` })));
-  }));
-}
-$('q').oninput = drawList;
-$('top').onclick = () => {
-  if (view === 'card') { pushed = true; location.hash = 'browse'; } else leave();
-};
-
-/* ---------- Views: #raid, #quiz-raid, #browse ---------- */
-function route() {
-  const h = location.hash.slice(1).toLowerCase(), was = view;
-  if (was === 'browse') listY = lastY;
-  view = h === 'browse' ? 'browse' : h.startsWith('quiz-') && byId[h.slice(5)] ? 'quiz' : 'card';
-  $('cardView').hidden = view !== 'card'; $('quizView').hidden = view !== 'quiz'; $('browseView').hidden = view !== 'browse';
-  $('top').textContent = view === 'card' ? 'Browse all' : 'Back to card';
-  if (view === 'browse') { drawList(); scrollTo(0, listY); return; }
-  const c = byId[view === 'quiz' ? h.slice(5) : h] || cur;
-  if (view === 'quiz') { setCard(c); startQuiz(); return; }
-  pushed = false;
-  const same = c === cur && was === 'quiz';
-  setCard(c); if (same) flip(true, false);
-  scrollTo(0, 0);
-}
-let lastY = 0;
-addEventListener('scroll', () => { if (view === 'browse' && !$('browseView').hidden) lastY = scrollY; }, { passive: true });
-history.scrollRestoration = 'manual';
-addEventListener('hashchange', route);
-route();
-}
-</script>
+<dialog id="menu" aria-label="Item options">
+  <button id="mFlag"><svg><use href="#i-flag"/></svg><span></span></button>
+  <button id="mNote"><svg><use href="#i-note"/></svg><span></span></button>
+</dialog>
+<dialog id="noteBox" aria-labelledby="noteTitle">
+  <h2 id="noteTitle"></h2>
+  <div id="noteShow"><p id="noteView"></p>
+    <div class="acts"><button class="line" id="noteDel">Delete</button><button class="line" id="noteEdit">Edit</button><button class="go" id="noteClose">Close</button></div></div>
+  <form id="noteForm"><textarea id="noteText" aria-label="Note" maxlength="5000"></textarea>
+    <div class="acts"><button type="button" class="line" id="noteCancel">Cancel</button><button class="go">Save note</button></div></form>
+</dialog>
+<dialog id="syncBox" aria-labelledby="syncTitle">
+  <h2 id="syncTitle">Sync your progress</h2>
+  <div id="syncOff">
+    <p>Progress is saved on this device. Connect your GitHub account to carry it to your other devices. It is stored in a secret gist on your account.</p>
+    <ol>
+      <li><a href="https://github.com/settings/tokens/new?scopes=gist&description=A%2B%20study%20sync" target="_blank" rel="noopener">Create a GitHub token</a>. Leave only <b>gist</b> ticked, choose how long it lasts, then tap Generate token.</li>
+      <li>Copy the token and paste it here. Do the same on each device; you can reuse one token if you keep it somewhere safe.</li>
+    </ol>
+    <form id="syncForm"><label for="token">GitHub token</label><input id="token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+      <p class="err" id="syncErr" role="alert"></p>
+      <div class="acts"><button type="button" class="line" data-close>Cancel</button><button class="go" id="syncGo">Connect</button></div></form>
+    <p style="font-size:14px;margin:14px 0 0">The token stays in this browser and is sent only to GitHub. Don't connect on a shared computer.</p>
+  </div>
+  <div id="syncOn">
+    <p id="syncMsg" role="status"></p>
+    <p>Changes sync by themselves while you're online. Connect your other devices the same way.</p>
+    <div class="acts"><button class="line" id="syncStop">Disconnect</button><button class="line" id="syncNow">Sync now</button><button class="go" data-close>Done</button></div>
+  </div>
+</dialog>
+<div id="toast" role="status" hidden><span></span><button>Undo</button></div>
+<script src="cards.js?v=3"></script>
+<script src="objectives.js?v=3"></script>
+<script src="store.js?v=3"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>
