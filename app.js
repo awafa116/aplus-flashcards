@@ -50,7 +50,7 @@ let toastTimer;
 function toast(text, undo) {
   const [msg, btn] = $('toast').children;
   msg.textContent = text; $('toast').hidden = false;
-  btn.onclick = () => { undo(); $('toast').hidden = true; };
+  btn.hidden = !undo; btn.onclick = () => { undo(); $('toast').hidden = true; };
   clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').hidden = true, 7000);
 }
 
@@ -312,24 +312,8 @@ function complete(r) {
   toast(r.kind === 'obj' ? 'Completed and ticked off in Objectives.' : 'Completed.', () => { Store.flag(r.key, true); if (undone.length) Store.setDone(undone, false); repaint(); });
 }
 
-/* ---------- Sync ---------- */
-function paintSync() {
-  $('syncState').textContent = Store.linked ? Store.status : 'Off. Tap to set up';
-  $('syncOff').hidden = Store.linked; $('syncOn').hidden = !Store.linked;
-  $('syncMsg').textContent = Store.status;
-}
-$('syncBtn').onclick = () => { drawer(false); $('syncErr').textContent = ''; paintSync(); $('syncBox').showModal(); };
-$('syncForm').onsubmit = async e => {
-  e.preventDefault(); $('syncGo').disabled = true; $('syncGo').textContent = 'Connecting'; $('syncErr').textContent = '';
-  try { await Store.connect($('token').value.trim()); $('token').value = ''; } catch (x) { $('syncErr').textContent = x.message.replace(' Reconnect.', ' Check it and try again.').replace('Will try again.', 'Try again in a moment.'); }
-  $('syncGo').disabled = false; $('syncGo').textContent = 'Connect'; paintSync();
-};
-$('syncNow').onclick = () => Store.sync();
-$('syncStop').onclick = () => Store.disconnect();
-document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
-for (const id of ['noteBox', 'syncBox']) $(id).addEventListener('pointerdown', e => { if (e.target === $(id) && id === 'syncBox') { const r = $(id).getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) $(id).close(); } });
-Store.on.status = paintSync;
 Store.on.data = () => repaint();
+Store.on.blocked = () => toast("This browser is blocking storage, so progress won't be kept.");
 
 /* ---------- Views: #raid, #quiz-raid, #browse, #objectives, #obj-2, #obj-2-2, #review ---------- */
 function repaint() {
@@ -364,5 +348,5 @@ function route() {
 addEventListener('scroll', () => { if (view === 'browse') lastY = scrollY; }, { passive: true });
 history.scrollRestoration = 'manual';
 addEventListener('hashchange', route);
-paintSync(); route(); Store.sync();
+route();
 }

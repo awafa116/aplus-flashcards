@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <svg hidden>
@@ -23,7 +23,6 @@
   <symbol id="i-list" viewBox="0 0 24 24"><path d="m3 6 2 2 3-4M3 17l2 2 3-4M12 6h9M12 17h9"/></symbol>
   <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 22V4"/><path d="M5 4h14l-3.5 5L19 14H5z"/></symbol>
   <symbol id="i-note" viewBox="0 0 24 24"><path d="M5 3h14a1 1 0 0 1 1 1v11l-5 6H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM15 21v-6h5M8 8h8M8 12h5"/></symbol>
-  <symbol id="i-sync" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14-4L3 10M3 4v6h6M4 13a8 8 0 0 0 14 4l3-3M21 20v-6h-6"/></symbol>
   <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
 </svg>
 <nav id="side" aria-label="Main">
@@ -31,7 +30,6 @@
   <a id="navCards" href="#"><svg><use href="#i-cards"/></svg><span>Flashcards</span></a>
   <a id="navObj" href="#objectives"><svg><use href="#i-list"/></svg><span>Objectives</span><span class="count" id="objPct"></span></a>
   <a id="navRev" href="#review"><svg><use href="#i-flag"/></svg><span>Review</span><span class="count" id="revCount"></span></a>
-  <button id="syncBtn"><svg><use href="#i-sync"/></svg><span>Sync devices<small id="syncState"></small></span></button>
 </nav>
 <div id="shade" hidden></div>
 <div class="wrap" id="wrap">
@@ -103,29 +101,10 @@
   <form id="noteForm"><textarea id="noteText" aria-label="Note" maxlength="5000"></textarea>
     <div class="acts"><button type="button" class="line" id="noteCancel">Cancel</button><button class="go">Save note</button></div></form>
 </dialog>
-<dialog id="syncBox" aria-labelledby="syncTitle">
-  <h2 id="syncTitle">Sync your progress</h2>
-  <div id="syncOff">
-    <p>Progress is saved on this device. Connect your GitHub account to carry it to your other devices. It is stored in a secret gist on your account.</p>
-    <ol>
-      <li><a href="https://github.com/settings/tokens/new?scopes=gist&description=A%2B%20study%20sync" target="_blank" rel="noopener">Create a GitHub token</a>. Leave only <b>gist</b> ticked, choose how long it lasts, then tap Generate token.</li>
-      <li>Copy the token and paste it here. Do the same on each device; you can reuse one token if you keep it somewhere safe.</li>
-    </ol>
-    <form id="syncForm"><label for="token">GitHub token</label><input id="token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" required>
-      <p class="err" id="syncErr" role="alert"></p>
-      <div class="acts"><button type="button" class="line" data-close>Cancel</button><button class="go" id="syncGo">Connect</button></div></form>
-    <p style="font-size:14px;margin:14px 0 0">The token stays in this browser and is sent only to GitHub. Don't connect on a shared computer.</p>
-  </div>
-  <div id="syncOn">
-    <p id="syncMsg" role="status"></p>
-    <p>Changes sync by themselves while you're online. Connect your other devices the same way.</p>
-    <div class="acts"><button class="line" id="syncStop">Disconnect</button><button class="line" id="syncNow">Sync now</button><button class="go" data-close>Done</button></div>
-  </div>
-</dialog>
 <div id="toast" role="status" hidden><span></span><button>Undo</button></div>
-<script src="cards.js?v=3"></script>
-<script src="objectives.js?v=3"></script>
-<script src="store.js?v=3"></script>
-<script src="app.js?v=3"></script>
+<script src="cards.js?v=4"></script>
+<script src="objectives.js?v=4"></script>
+<script src="store.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

@@ -86,12 +86,10 @@ svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:
   padding:calc(18px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));transform:translateX(-101%);visibility:hidden;transition:transform .22s ease-out,visibility .22s}
 #side.open{transform:none;visibility:visible}
 #side .brand{font:700 22px/1.15 var(--head);margin:4px 12px 14px}
-#side a,#syncBtn{display:flex;align-items:center;gap:12px;min-height:48px;padding:10px 12px;border-radius:10px;color:inherit;text-decoration:none;font-weight:600;text-align:left}
+#side a{display:flex;align-items:center;gap:12px;min-height:48px;padding:10px 12px;border-radius:10px;color:inherit;text-decoration:none;font-weight:600;text-align:left}
 #side a[aria-current]{background:var(--on);color:#111a33}
 #side a span:first-of-type{flex:1}
 .count{font-size:14px;font-variant-numeric:tabular-nums}
-#syncBtn{margin-top:auto;width:100%;line-height:1.25}
-#syncBtn small{display:block;font-weight:400;font-size:14px}
 #shade{position:fixed;inset:0;z-index:19;background:#0008}
 @media(min-width:900px){
   body{padding-left:272px}
@@ -167,12 +165,7 @@ dialog p{margin:0 0 12px}
 #noteText{width:100%;min-height:130px;border:2px solid var(--line);border-radius:10px;padding:10px 12px;background:none;resize:vertical;display:block}
 #noteView{white-space:pre-wrap;overflow-wrap:anywhere}
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.acts button{flex:1}
-dialog ol{margin:0 0 12px;padding-left:22px}dialog li{margin-bottom:8px}
-dialog a{color:light-dark(#1746c4,#a9beff)}
-#token{width:100%;min-height:48px;border:2px solid var(--line);border-radius:10px;padding:10px 12px;background:none}
-dialog label{display:block;font-weight:600;margin-bottom:6px}
-.err{color:var(--no)}
-#toast{position:fixed;z-index:15;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));margin:auto;width:fit-content;max-width:calc(100% - 32px);background:#111a33;color:#fff;border:1px solid #6b7aa8;border-radius:12px;padding:6px 6px 6px 16px;display:flex;align-items:center;gap:12px;font-size:15px}
+#toast{position:fixed;z-index:15;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));margin:auto;width:fit-content;max-width:calc(100% - 32px);background:#111a33;color:#fff;border:1px solid #6b7aa8;border-radius:12px;padding:6px 6px 6px 16px;min-height:56px;display:flex;align-items:center;gap:12px;font-size:15px}
 #toast button{color:#ffb27d;font-weight:700;min-height:44px}
-@media(hover:hover){#side a:not([aria-current]):hover,#syncBtn:hover{background:#ffffff1f}.secs a:hover,summary:hover,.row:hover,#menu button:hover{background:light-dark(#edf1fc,#23326a)}}
+@media(hover:hover){#side a:not([aria-current]):hover{background:#ffffff1f}.secs a:hover,summary:hover,.row:hover,#menu button:hover{background:light-dark(#edf1fc,#23326a)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}

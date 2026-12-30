@@ -9,9 +9,9 @@ For the CompTIA A+ 220-1201 exam (objectives v4.0): acronym flashcards with prac
 3. Go to **Settings > Pages**, pick **Deploy from a branch**, then `main` and `/ (root)`, and save.
 4. After a minute or so the app is live at `https://awafa116.github.io/aplus-flashcards/`.
 
-## Sync between devices
+## Saved progress
 
-Progress is saved in the browser. To share it between devices, open the menu, choose **Sync devices** and paste a GitHub token that has only the **gist** permission. Progress is kept in a secret gist (`aplus-study-progress.json`) on that GitHub account. The token stays in the browser and is never part of this repository.
+Progress, notes and flags are saved in the browser on each device. Clearing the browser's site data removes them.
 
 ## Edit the content
 
