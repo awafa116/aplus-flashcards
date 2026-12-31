@@ -12,14 +12,29 @@ const $ = id => document.getElementById(id);
 const say = (id, text, good = false) => { $(id).textContent = text; $(id).hidden = !text; $(id).classList.toggle('good', good); };
 if (!window.FB) { $('accLoad').textContent = "Sign-in couldn't load. Check your connection and reopen the app."; Store.reset('failed'); return; }
 
+const limit = (job, ms = 15000) => { let t; return Promise.race([job, new Promise((_, no) => t = setTimeout(() => no(new Error('timeout')), ms))]).finally(() => clearTimeout(t)); };
 const app = FB.initializeApp(CONFIG);
 // Firebase remembers who is signed in on this device; progress itself is never stored here.
-const auth = FB.initializeAuth(app, { persistence: FB.indexedDBLocalPersistence });
+// Some browsers block or lose that storage. Signing in must still work then, so the session is
+// kept in memory instead, until the page is closed.
+let forgetful = false;
+const kept = new Map();
+class Session extends FB.indexedDBLocalPersistence {
+  async #safely(job, spare) {
+    try { return await limit(job(), 4000); } catch (e) { console.warn('Sign-in storage failed:', e.message); return spare; }
+  }
+  async _set(k, v) {
+    const ok = await this.#safely(() => super._set(k, v).then(() => true), false);
+    if (ok) kept.delete(k); else { kept.set(k, v); if (k.includes(':authUser:')) forgetful = true; }
+  }
+  async _get(k) { return kept.has(k) ? kept.get(k) : this.#safely(() => super._get(k), null); }
+  async _remove(k) { kept.delete(k); forgetful = false; await this.#safely(() => super._remove(k)); }
+}
+const auth = FB.initializeAuth(app, { persistence: Session });
 const db = FB.getFirestore(app);
 let user = null, creating = false, checkedAt = 0, loading = null;
 
 /* ---------- Loading and saving ---------- */
-const limit = (job, ms = 15000) => { let t; return Promise.race([job, new Promise((_, no) => t = setTimeout(() => no(new Error('timeout')), ms))]).finally(() => clearTimeout(t)); };
 const online = () => { if (!navigator.onLine) throw new Error('offline'); };
 const ref = () => FB.doc(db, 'users', user.uid);
 const read = far => Store.tidy(far.exists() ? JSON.parse(far.data().progress) : null);
@@ -70,7 +85,7 @@ function paint() {
   $('accLoad').hidden = true; $('accOut').hidden = !!user; $('accIn').hidden = !user;
   $('accName').textContent = user ? 'Account' : 'Sign in';
   $('accState').textContent = user && Store.state === 'failed' ? 'Not loaded' : '';
-  $('accEmail').textContent = user?.email || ''; $('accStatus').textContent = STATUS[Store.state] || '';
+  $('accEmail').textContent = user?.email || ''; $('accStatus').textContent = (STATUS[Store.state] || '') + (forgetful ? " This browser isn't letting the app remember your sign-in, so you'll need to sign in again next time." : '');
   $('accRetry').hidden = Store.state !== 'failed'; $('accOld').hidden = !!user || !old();
 }
 addEventListener('signup', () => { if (!user) { mode(true); $('accHead').focus({ preventScroll: true }); } });
@@ -94,7 +109,7 @@ const ERR = {
   'auth/network-request-failed': 'No connection. Check your internet and try again.'
 };
 ERR['auth/wrong-password'] = ERR['auth/user-not-found'] = ERR['auth/invalid-login-credentials'] = ERR['auth/invalid-credential'];
-const why = e => ERR[e.code] || (console.warn(e), 'Something went wrong. Please try again.');
+const why = e => ERR[e.code] || (console.warn(e), `Something went wrong (${e.code || e.message || e}). Please try again.`);
 async function hold(box, job) { box.querySelectorAll('button').forEach(b => b.disabled = true); try { return await job(); } finally { box.querySelectorAll('button').forEach(b => b.disabled = false); } }
 
 $('accSwap').onclick = () => { mode(!creating); $('accMail').focus(); };
