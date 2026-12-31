@@ -10,7 +10,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)'), desk = matchMedia('
 
 CARDS.forEach(c => c.id = c.acronym.toLowerCase().replace(/[^a-z0-9-]/g, ''));
 const byId = Object.fromEntries(CARDS.map(c => [c.id, c]));
-let order = [...CARDS], cur = byId[Store.last] || CARDS[0], view = '', listY = 0, lastY = 0, pushed = false;
+let order = [...CARDS], cur = CARDS[0], view = '', listY = 0, lastY = 0, pushed = false;
 
 // Objectives: only the innermost items are stored as done; parents follow from their children.
 const SECTIONS = OBJECTIVES.flatMap(d => d.sections.map(s => Object.assign(s, { domain: d })));
@@ -39,7 +39,7 @@ desk.onchange = () => drawer(false);
 function paintNav() {
   const n = Store.flags().filter(id => reviewItem(id)).length, d = count(TOTAL);
   $('revCount').textContent = n || '';
-  $('objPct').textContent = Math.floor(d / TOTAL.length * 100) + '%';
+  $('objPct').textContent = Store.state === 'ready' ? Math.floor(d / TOTAL.length * 100) + '%' : '';
   $('navCards').href = '#' + cur.id;
   for (const [id, on] of [['navCards', ['card', 'quiz', 'browse'].includes(view)], ['navObj', view === 'objectives' || view === 'section'], ['navRev', view === 'review'], ['navAcc', view === 'account']])
     on ? $(id).setAttribute('aria-current', 'page') : $(id).removeAttribute('aria-current');
@@ -142,7 +142,8 @@ function startQuiz() {
     h.focus({ preventScroll: true });
   };
   const done = () => {
-    Store.setBest(card.id, score);
+    Store.setBest(card.id, score, `You scored ${score} of ${qs.length} on ${card.acronym}. Create a free account to save your score.`);
+    if (Store.state === 'guest') return;
     const h = el('h2', { tabIndex: -1, textContent: score === qs.length ? `You know ${card.acronym}.` : `Review ${card.acronym} and try again.` });
     show(el('p', { className: 'step', textContent: card.name }), el('p', { className: 'score', textContent: `${score}/${qs.length}` }), h,
       el('div', { className: 'end' },
@@ -162,7 +163,7 @@ function drawList() {
   const rank = c => { const a = c.acronym.toLowerCase().replace(/[^a-z0-9]/g, ''); return !t ? 0 : a === flat ? 0 : flat && a.startsWith(flat) ? 1 : flat && a.includes(flat) ? 2 : c.name.toLowerCase().includes(t) ? 3 : 9; };
   const hits = CARDS.map(c => [rank(c), c]).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0]).map(x => x[1]);
   const passed = CARDS.filter(c => Store.best(c.id) === c.questions.length).length;
-  $('count').textContent = t ? (hits.length ? `${hits.length} found` : `Nothing matches "${$('q').value.trim()}". Try fewer letters.`) : `${CARDS.length} acronyms, ${passed} with a perfect test score`;
+  $('count').textContent = t ? (hits.length ? `${hits.length} found` : `Nothing matches "${$('q').value.trim()}". Try fewer letters.`) : `${CARDS.length} acronyms${Store.state === 'ready' ? `, ${passed} with a perfect test score` : ''}`;
   $('list').replaceChildren(...hits.map(c => {
     const b = Store.best(c.id);
     return el('li', {}, el('button', { onclick: () => { location.hash = c.id; } },
@@ -189,9 +190,10 @@ OBJECTIVES.forEach(d => {
   });
   $('domains').append(d.box);
 });
+const progress = (n, of, what) => ({ ready: `${n} of ${of} ${what}`, guest: `${of} items. Sign in to track your progress.`, loading: 'Loading your progress…', failed: "Your progress couldn't load. Check your connection." })[Store.state];
 function paintObjectives() {
   const n = count(TOTAL);
-  $('objSum').textContent = `${n} of ${TOTAL.length} items complete`; $('objBar').style.width = n / TOTAL.length * 100 + '%';
+  $('objSum').textContent = progress(n, TOTAL.length, 'items complete'); $('objBar').style.width = n / TOTAL.length * 100 + '%';
   OBJECTIVES.forEach(d => {
     const k = count(d.leaves); d.num.textContent = `${k} of ${d.leaves.length}`; d.bar.style.width = k / d.leaves.length * 100 + '%';
     d.sections.forEach(s => { const m = count(s.leaves); s.num.textContent = m === s.leaves.length ? 'Done' : `${m}/${s.leaves.length}`; s.link.classList.toggle('all', m === s.leaves.length); });
@@ -219,7 +221,7 @@ function paintSection() {
   };
   sec.items.forEach(walk);
   const k = count(sec.leaves);
-  $('secSum').textContent = `${k} of ${sec.leaves.length} complete`; $('secBar').style.width = k / sec.leaves.length * 100 + '%';
+  $('secSum').textContent = progress(k, sec.leaves.length, 'complete'); $('secBar').style.width = k / sec.leaves.length * 100 + '%';
 }
 function drawSection() {
   $('secBack').href = '#obj-' + sec.domain.id; $('secBack').lastChild.textContent = sec.domain.name;
@@ -272,13 +274,24 @@ $('mNote').onclick = () => { menu.close(); openNote(target); };
 /* ---------- Notes ---------- */
 let noteFor = null;
 function openNote(n, edit = !Store.note(n.id)) {
+  if (edit && !Store.allowed('note')) return;
+  $('noteMsg').hidden = true;
   noteFor = n; const t = Store.note(n.id);
   $('noteTitle').textContent = n.text; $('noteView').textContent = t; $('noteText').value = t;
   $('noteShow').hidden = edit; $('noteForm').hidden = !edit;
   if (!$('noteBox').open) $('noteBox').showModal();
   edit ? $('noteText').focus() : $('noteClose').focus();
 }
-$('noteForm').onsubmit = e => { e.preventDefault(); const t = $('noteText').value.trim(); if (t !== Store.note(noteFor.id)) Store.setNote(noteFor.id, t); $('noteBox').close(); repaint(); };
+$('noteForm').onsubmit = async e => {
+  e.preventDefault(); const n = noteFor, t = $('noteText').value.trim();
+  if (t !== Store.note(n.id)) {
+    $('noteMsg').hidden = true; $('noteSave').disabled = true; $('noteSave').textContent = 'Saving…';
+    const ok = await Store.setNote(n.id, t);
+    $('noteSave').disabled = false; $('noteSave').textContent = 'Save note';
+    if (!ok) { $('noteMsg').textContent = "Your note wasn't saved. Check your connection and try again."; $('noteMsg').hidden = false; return; }
+  }
+  if (noteFor === n) $('noteBox').close(); repaint();
+};
 $('noteEdit').onclick = () => openNote(noteFor, true);
 $('noteCancel').onclick = $('noteClose').onclick = () => $('noteBox').close();
 $('noteDel').onclick = () => { const n = noteFor, t = Store.note(n.id); Store.setNote(n.id, ''); $('noteBox').close(); repaint(); toast('Note deleted.', () => { Store.setNote(n.id, t); repaint(); }); };
@@ -302,8 +315,8 @@ function drawReview() {
     el('p', { textContent: r.sub }),
     ...(r.note ? [el('p', { className: 'n', textContent: r.note })] : []),
     el('button', { className: 'line', textContent: 'Mark as completed', onclick: () => complete(r) }))) :
-    [el('li', { className: 'empty' }, el('h2', { textContent: 'Nothing to review' }),
-      el('p', { textContent: filter === 'obj' ? 'In Objectives, hold an item (or right-click it) and choose Flag for review.' : filter === 'card' ? 'Tap the flag in the corner of a flashcard to add it here.' : 'Tap the flag on a flashcard, or hold an objective (right-click on a computer) and choose Flag for review.' }))]));
+    [el('li', { className: 'empty' }, el('h2', { textContent: { loading: 'Loading your progress…', failed: "Your progress couldn't load" }[Store.state] || 'Nothing to review' }),
+      el('p', { textContent: Store.state === 'guest' ? 'Sign in to flag acronyms and objectives and find them here.' : filter === 'obj' ? 'In Objectives, hold an item (or right-click it) and choose Flag for review.' : filter === 'card' ? 'Tap the flag in the corner of a flashcard to add it here.' : 'Tap the flag on a flashcard, or hold an objective (right-click on a computer) and choose Flag for review.' }))]));
 }
 function complete(r) {
   const undone = r.kind === 'obj' ? leaves(items[r.id]).filter(i => !Store.done(i)) : [];
@@ -312,8 +325,25 @@ function complete(r) {
   toast(r.kind === 'obj' ? 'Completed and ticked off in Objectives.' : 'Completed.', () => { Store.flag(r.key, true); if (undone.length) Store.setDone(undone, false); repaint(); });
 }
 
+/* ---------- Saving needs an account ---------- */
+const WHY = { checklist: 'Create a free account to save your checklist.', flag: 'Create a free account to save items for review.', note: 'Create a free account to add notes.' };
+const INTRO = 'Your progress is saved to your account, so you can use it on any device.';
+let want = null;   // what the person was doing when asked to sign up; finished once they have
+function setWant(w) { want = w; $('accWhy').textContent = w ? w.text : INTRO; $('accSkip').hidden = !w; }
+Store.on.gate = (state, what, edit) => {
+  if (state === 'loading') { repaint(); return toast('Still loading your progress. Try again in a moment.'); }
+  if (state === 'failed') { repaint(); return toast("You're not connected to your account, so this can't be saved."); }
+  setWant({ text: WHY[what] || what, edit, back: view === 'quiz' ? cur.id : location.hash.slice(1) || cur.id });
+  location.hash = 'account'; dispatchEvent(new Event('signup'));
+};
+$('accSkip').onclick = () => location.replace('#' + want.back);
+Store.on.ready = () => {
+  if (want && view === 'account') { const w = want; setWant(null); if (w.edit) Store.save(w.edit).then(ok => ok && toast('Signed in and saved.')); location.replace('#' + w.back); }
+  else if (!location.hash && view === 'card' && cur === CARDS[0] && byId[Store.last] && !$('card').classList.contains('back')) cur = byId[Store.last];
+};
 Store.on.data = () => repaint();
-Store.on.blocked = () => toast("This browser is blocking storage, so progress won't be kept.");
+Store.on.failed = () => { if (!$('noteBox').open) toast("That wasn't saved. Check your connection and try again."); };
+setWant(null);
 
 /* ---------- Views: #raid, #quiz-raid, #browse, #objectives, #obj-2, #obj-2-2, #review, #account ---------- */
 function repaint() {
@@ -332,6 +362,7 @@ function route() {
   $('title').textContent = title; document.title = title === 'Flashcards' ? 'A+ acronym flashcards' : `${title} - A+ Core 1`;
   $('wrap').classList.toggle('wide', title !== 'Flashcards');
   $('top').hidden = title !== 'Flashcards'; $('top').textContent = view === 'card' ? 'Browse all' : 'Back to card';
+  if (view !== 'account' && want) setWant(null);
   if (view !== 'quiz' && view !== 'browse') pushed = false;
   if (view === 'browse') { drawList(); scrollTo(0, listY); }
   else if (view === 'quiz') { setCard(byId[h.slice(5)]); startQuiz(); }

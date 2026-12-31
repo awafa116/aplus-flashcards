@@ -11,9 +11,7 @@ For the CompTIA A+ 220-1201 exam (objectives v4.0): acronym flashcards with prac
 
 ## Saved progress
 
-Progress, notes and flags are saved in the browser, so the app works offline and without an account. Signing in also saves them to the account and combines them with other devices; the newest change to each item wins. Signing out removes them from the device, not from the account.
-
-Without an account, clearing the browser's site data removes them.
+Anyone can browse. Saving anything (checked items, notes, review flags, test scores) needs an account, and Firebase holds the only saved copy: the browser stores no progress, only Firebase's sign-in session and a copy of the app's own files so it opens offline. Changes can't be saved while offline.
 
 ## Accounts (Firebase)
 

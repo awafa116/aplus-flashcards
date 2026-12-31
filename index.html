@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <svg hidden>
@@ -93,8 +93,9 @@
     <section id="accView" hidden>
       <div class="panel" id="accLoad">Loading…</div>
       <div class="panel" id="accOut" hidden>
-        <h2 id="accHead"></h2>
-        <p>Save your progress to an account and use it on any device. Anything already on this device is added to it.</p>
+        <h2 id="accHead" tabindex="-1"></h2>
+        <p id="accWhy"></p>
+        <p id="accOld" hidden>This device still has progress from before accounts. It will be moved into your account when you sign in.</p>
         <form id="accForm">
           <label for="accMail">Email</label>
           <input id="accMail" type="email" autocomplete="username" autocapitalize="off" spellcheck="false" required>
@@ -105,13 +106,13 @@
           <p class="msg" id="accMsg" role="status" hidden></p>
           <button class="go" id="accGo"></button>
         </form>
-        <div class="stack"><button class="line" id="accSwap"></button><button id="accForgot">Forgot password?</button></div>
+        <div class="stack"><button class="line" id="accSwap"></button><button id="accForgot">Forgot password?</button><button id="accSkip" hidden>Not now</button></div>
       </div>
       <div class="panel" id="accIn" hidden>
         <h2>Signed in</h2>
         <p id="accEmail"></p>
         <p id="accStatus"></p>
-        <div class="stack" id="accActs"><button class="go" id="accSync">Sync now</button><button class="line" id="accOutBtn">Sign out</button><button id="accDel">Delete account</button></div>
+        <div class="stack" id="accActs"><button class="go" id="accRetry" hidden>Try again</button><button class="line" id="accOutBtn">Sign out</button><button id="accDel">Delete account</button></div>
       </div>
     </section>
   </main>
@@ -125,20 +126,21 @@
   <div id="noteShow"><p id="noteView"></p>
     <div class="acts"><button class="line" id="noteDel">Delete</button><button class="line" id="noteEdit">Edit</button><button class="go" id="noteClose">Close</button></div></div>
   <form id="noteForm"><textarea id="noteText" aria-label="Note" maxlength="5000"></textarea>
-    <div class="acts"><button type="button" class="line" id="noteCancel">Cancel</button><button class="go">Save note</button></div></form>
+    <p class="msg" id="noteMsg" role="status" hidden></p>
+    <div class="acts"><button type="button" class="line" id="noteCancel">Cancel</button><button class="go" id="noteSave">Save note</button></div></form>
 </dialog>
 <dialog id="accAsk" aria-labelledby="askHead"><form id="askForm">
-  <h2 id="askHead"></h2><p id="askText"></p>
+  <h2 id="askHead">Delete your account?</h2><p>This permanently deletes your account and all the progress saved in it. Enter your password to confirm.</p>
   <input id="askPass" type="password" autocomplete="current-password" aria-label="Password" required>
   <p class="msg" id="askMsg" role="status" hidden></p>
-  <div class="acts"><button type="button" class="line" id="askNo"></button><button class="go" id="askGo"></button></div>
+  <div class="acts"><button type="button" class="line" id="askNo">Cancel</button><button class="go">Delete account</button></div>
 </form></dialog>
 <div id="toast" role="status" hidden><span></span><button>Undo</button></div>
-<script src="cards.js?v=5"></script>
-<script src="objectives.js?v=5"></script>
-<script src="store.js?v=5"></script>
-<script src="app.js?v=5"></script>
-<script src="firebase.js?v=5" defer></script>
-<script src="account.js?v=5" defer></script>
+<script src="cards.js?v=6"></script>
+<script src="objectives.js?v=6"></script>
+<script src="store.js?v=6"></script>
+<script src="app.js?v=6"></script>
+<script src="firebase.js?v=6" defer></script>
+<script src="account.js?v=6" defer></script>
 </body>
 </html>

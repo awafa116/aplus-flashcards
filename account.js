@@ -1,4 +1,4 @@
-// Sign-in, and copying progress to the account so every device has it.
+// Sign-in, and the progress saved in each account.
 // Each account has one Firestore document, users/<uid>, that only its owner can read or write
 // (see the rules in README.md). The config below is public by design; it is not a password.
 (() => {
@@ -10,54 +10,70 @@ const CONFIG = {
 };
 const $ = id => document.getElementById(id);
 const say = (id, text, good = false) => { $(id).textContent = text; $(id).hidden = !text; $(id).classList.toggle('good', good); };
-if (!window.FB) { $('accLoad').textContent = "Sign-in couldn't load. Check your connection and reopen the app. Your progress is still saved on this device."; return; }
+if (!window.FB) { $('accLoad').textContent = "Sign-in couldn't load. Check your connection and reopen the app."; Store.reset('failed'); return; }
 
 const app = FB.initializeApp(CONFIG);
-const auth = FB.initializeAuth(app, { persistence: [FB.indexedDBLocalPersistence, FB.browserLocalPersistence] });
+// Firebase remembers who is signed in on this device; progress itself is never stored here.
+const auth = FB.initializeAuth(app, { persistence: FB.indexedDBLocalPersistence });
 const db = FB.getFirestore(app);
-let user = null, creating = false, leaving = false, syncedAt = 0, state = 'busy';
+let user = null, creating = false, checkedAt = 0, loading = null;
 
-/* ---------- Copying progress ---------- */
-const limit = (job, ms = 20000) => { let t; return Promise.race([job, new Promise((_, no) => t = setTimeout(() => no(new Error('timeout')), ms))]).finally(() => clearTimeout(t)); };
-let running = null, again = false, timer = 0;
-async function once() {
-  const uid = user?.uid;
-  if (!uid || Store.owner !== uid) return false;
-  if (!navigator.onLine) { state = 'offline'; paint(); return false; }
-  if (state !== 'saved') { state = 'busy'; paint(); }
-  try {
-    const ref = FB.doc(db, 'users', uid);
-    await limit(FB.runTransaction(db, async t => {
-      const far = await t.get(ref);
-      if (user?.uid !== uid || Store.owner !== uid) return;
-      const text = Store.combine(far.exists() ? far.data().progress : '');
-      if (text) t.set(ref, { progress: text, updated: FB.serverTimestamp() });
-    }));
-    state = 'saved'; syncedAt = Date.now();
-  } catch (e) { console.warn('Sync failed:', e.code || e.message); state = navigator.onLine ? 'failed' : 'offline'; }
-  paint(); return state === 'saved';
+/* ---------- Loading and saving ---------- */
+const limit = (job, ms = 15000) => { let t; return Promise.race([job, new Promise((_, no) => t = setTimeout(() => no(new Error('timeout')), ms))]).finally(() => clearTimeout(t)); };
+const online = () => { if (!navigator.onLine) throw new Error('offline'); };
+const ref = () => FB.doc(db, 'users', user.uid);
+const read = far => Store.tidy(far.exists() ? JSON.parse(far.data().progress) : null);
+// Reads the account's copy, changes it and writes it back as one step, so devices can't overwrite each other.
+const update = make => { online(); const at = ref(); return limit(FB.runTransaction(db, async t => {
+  const next = make(read(await t.get(at)));
+  t.set(at, { progress: JSON.stringify(next), updated: FB.serverTimestamp() });
+  return next;
+})); };
+Store.on.write = async edit => { const next = await update(far => Store.apply(far, edit)); checkedAt = Date.now(); return next; };
+
+// Earlier versions kept progress in the browser. Move it into the account once, then erase it.
+const OLD = 'aplus-core1';
+const forget = () => { try { localStorage.removeItem(OLD); } catch {} };
+const old = () => { try { return JSON.parse(localStorage.getItem(OLD)); } catch { return null; } };
+{ const was = old(), t = was && Store.tidy(was); if (was && !['best', 'done', 'review', 'note'].some(m => Object.keys(t[m]).length)) forget(); }
+function join(far, was) {
+  was = Store.tidy(was);
+  for (const m of ['done', 'review', 'note']) for (const k in was[m]) if (far[m][k]?.[1] >= was[m][k][1]) delete was[m][k];
+  if (far.last) was.last = '';
+  return Store.apply(far, was);
 }
-// One copy at a time; a change made meanwhile starts another.
-function sync() {
-  clearTimeout(timer);
-  if (running) { again = true; return running; }
-  return running = (async () => { let good; do { again = false; good = await once(); } while (again && good); running = null; return good; })();
+async function fetchCopy() {
+  const was = old();
+  if (was && (!was.owner || was.owner === user.uid)) { const next = await update(far => join(far, was)); forget(); return next; }
+  if (was) forget();
+  online(); return read(await limit(FB.getDoc(ref())));
 }
-const soon = ms => { clearTimeout(timer); if (user && !leaving) timer = setTimeout(sync, ms); };
-Store.on.change = () => { if (running) again = true; else soon(1500); };
-const fresh = () => { if (user && !leaving && document.visibilityState === 'visible' && Date.now() - syncedAt > 10000) sync(); };
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { if (timer && user && !leaving) sync(); } else fresh(); });
-addEventListener('focus', fresh); addEventListener('online', () => { if (user) sync(); }); addEventListener('offline', () => { if (user) { state = 'offline'; paint(); } });
-setInterval(fresh, 60000);
+function load() {
+  if (!user || Store.busy) return Promise.resolve();
+  return loading ??= (async () => {
+    const turn = Store.turn, at = Date.now(); let copy;
+    try { copy = await fetchCopy(); }
+    catch (e) { console.warn('Not loaded:', e.code || e.message); if (turn === Store.turn && Store.state !== 'ready') Store.reset('failed'); return; }
+    finally { loading = null; paint(); }
+    // Skip a copy that a save has already overtaken.
+    if (turn === Store.turn && !Store.busy && checkedAt <= at) { checkedAt = Date.now(); Store.load(copy); paint(); }
+  })();
+}
+const fresh = () => { if (user && document.visibilityState === 'visible' && Date.now() - checkedAt > 3000) load(); };
+document.addEventListener('visibilitychange', fresh); addEventListener('focus', fresh); addEventListener('online', fresh);
+setInterval(() => { if (Date.now() - checkedAt > 50000) fresh(); }, 60000);
+addEventListener('beforeunload', e => { if (Store.busy) e.preventDefault(); });
 
 /* ---------- Screen ---------- */
-const STATUS = { busy: 'Saving…', saved: 'Everything is saved to your account.', offline: "You're offline. Changes are kept on this device and will be saved to your account when you reconnect.", failed: "Couldn't reach your account. Changes are kept on this device, and the app will keep trying." };
+const STATUS = { loading: 'Loading your progress…', ready: 'Your progress is saved to this account as you go.', failed: "Your progress couldn't load. Check your connection and try again." };
 function paint() {
   $('accLoad').hidden = true; $('accOut').hidden = !!user; $('accIn').hidden = !user;
   $('accName').textContent = user ? 'Account' : 'Sign in';
-  $('accState').textContent = !user ? '' : state === 'offline' ? 'Offline' : state === 'failed' ? 'Not saved' : '';
-  $('accEmail').textContent = user?.email || ''; $('accStatus').textContent = STATUS[state] + (state === 'saved' ? ` Last checked at ${new Date(syncedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}.` : '');
+  $('accState').textContent = user && Store.state === 'failed' ? 'Not loaded' : '';
+  $('accEmail').textContent = user?.email || ''; $('accStatus').textContent = STATUS[Store.state] || '';
+  $('accRetry').hidden = Store.state !== 'failed'; $('accOld').hidden = !!user || !old();
 }
+addEventListener('signup', () => { if (!user) { mode(true); $('accHead').focus({ preventScroll: true }); } });
 function mode(create) {
   creating = create; say('accMsg', '');
   $('accHead').textContent = $('accGo').textContent = create ? 'Create account' : 'Sign in';
@@ -96,37 +112,29 @@ $('accForgot').onclick = () => hold($('accOut'), async () => {
   try { await FB.sendPasswordResetEmail(auth, $('accMail').value.trim()); say('accMsg', 'If that email has an account, a reset link is on its way. Check your spam folder too.', true); }
   catch (e) { say('accMsg', why(e)); if (e.code === 'auth/missing-email') $('accMail').focus(); }
 });
-$('accSync').onclick = () => hold($('accActs'), sync);
-
-async function signOut() { leaving = true; clearTimeout(timer); try { await FB.signOut(auth); Store.clear(); } finally { leaving = false; } $('accAsk').close(); }
+$('accRetry').onclick = () => hold($('accActs'), load);
 $('accOutBtn').onclick = () => hold($('accActs'), async () => {
-  if (Store.owner !== user.uid || await sync()) return signOut();
-  ask(false);
+  await Store.settle();                        // let a save in progress finish
+  try { await FB.signOut(auth); } catch (e) { $('accStatus').textContent = why(e); }
 });
-// One dialog for the two actions that can lose something.
-function ask(del) {
-  $('askHead').textContent = del ? 'Delete your account?' : "Your latest changes aren't saved";
-  $('askText').textContent = del ? 'This permanently deletes your account and the progress saved in it. Progress on this device stays here. Enter your password to confirm.' : "Your account can't be reached right now. Signing out removes progress from this device, so any changes since the last save would be lost.";
-  $('askPass').hidden = $('askPass').disabled = !del; $('askPass').value = ''; say('askMsg', '');
-  $('askGo').textContent = del ? 'Delete account' : 'Sign out anyway'; $('askNo').textContent = del ? 'Cancel' : 'Stay signed in';
-  $('askForm').onsubmit = e => { e.preventDefault(); hold($('askForm'), del ? remove : signOut).catch(e => say('askMsg', why(e))); };
-  $('accAsk').showModal();
-}
+
 $('askNo').onclick = () => $('accAsk').close();
-$('accDel').onclick = () => ask(true);
-async function remove() {
-  const u = user;
-  await FB.reauthenticateWithCredential(u, FB.EmailAuthProvider.credential(u.email, $('askPass').value));
-  leaving = true; clearTimeout(timer);
-  try {
-    await running;
-    await limit(FB.deleteDoc(FB.doc(db, 'users', u.uid)));
-    Store.release();
-    await FB.deleteUser(u);
-    $('accAsk').close(); say('accMsg', 'Your account was deleted.', true);
-  } finally { leaving = false; if (user) Store.claim(user.uid); }
-}
+$('accDel').onclick = () => { $('askPass').value = ''; say('askMsg', ''); $('accAsk').showModal(); };
+$('askForm').onsubmit = e => {
+  e.preventDefault(); say('askMsg', '');
+  hold($('askForm'), async () => {
+    const u = user;
+    try {
+      online();
+      await FB.reauthenticateWithCredential(u, FB.EmailAuthProvider.credential(u.email, $('askPass').value));
+      await Store.settle(); Store.reset('loading');
+      await limit(FB.deleteDoc(ref()));
+      await FB.deleteUser(u);
+      $('accAsk').close(); say('accMsg', 'Your account was deleted.', true);
+    } catch (e) { say('askMsg', e.message === 'offline' ? ERR['auth/network-request-failed'] : why(e)); if (Store.state === 'loading') load(); }
+  });
+};
 
 mode(false);
-FB.onAuthStateChanged(auth, u => { user = u; syncedAt = 0; state = 'busy'; if (u) { Store.claim(u.uid); sync(); } paint(); });
+FB.onAuthStateChanged(auth, u => { user = u; checkedAt = 0; loading = null; Store.reset(u ? 'loading' : 'guest'); if (u) load(); paint(); });
 })();
