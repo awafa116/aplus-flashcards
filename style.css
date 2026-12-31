@@ -169,3 +169,21 @@ dialog p{margin:0 0 12px}
 #toast button{color:#ffb27d;font-weight:700;min-height:44px}
 @media(hover:hover){#side a:not([aria-current]):hover{background:#ffffff1f}.secs a:hover,summary:hover,.row:hover,#menu button:hover{background:light-dark(#edf1fc,#23326a)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+
+/* ---------- Account ---------- */
+#navAcc{margin-top:auto}
+#accView .panel{padding:22px 20px}
+#accView h2{font-size:25px;margin-bottom:10px}
+#accView p{margin:0 0 16px}
+#accForm{display:grid}
+#accForm>label:not(.tick){font-weight:600;margin-bottom:6px}
+#accForm input:not([type=checkbox]),#askPass{width:100%;min-height:50px;border:2px solid var(--line);border-radius:10px;padding:10px 12px;background:none;margin-bottom:14px}
+#accForm #accHint{font-size:15px;color:var(--soft);margin:-6px 0 10px}
+.tick{display:flex;align-items:center;gap:10px;min-height:44px;margin-bottom:10px;cursor:pointer}
+.tick input{width:22px;height:22px;margin:0;accent-color:var(--ok)}
+.msg{background:var(--nobg);color:var(--no);border-radius:10px;padding:10px 12px}
+.msg.good{background:var(--okbg);color:var(--ok)}
+.stack{display:grid;gap:10px;margin-top:10px}
+.stack button:not([class]){font-weight:600;text-decoration:underline;text-underline-offset:3px}
+#accEmail{font-weight:600;overflow-wrap:anywhere}
+#accView button:disabled,#accAsk button:disabled{opacity:.6;cursor:default}

@@ -41,7 +41,7 @@ function paintNav() {
   $('revCount').textContent = n || '';
   $('objPct').textContent = Math.floor(d / TOTAL.length * 100) + '%';
   $('navCards').href = '#' + cur.id;
-  for (const [id, on] of [['navCards', ['card', 'quiz', 'browse'].includes(view)], ['navObj', view === 'objectives' || view === 'section'], ['navRev', view === 'review']])
+  for (const [id, on] of [['navCards', ['card', 'quiz', 'browse'].includes(view)], ['navObj', view === 'objectives' || view === 'section'], ['navRev', view === 'review'], ['navAcc', view === 'account']])
     on ? $(id).setAttribute('aria-current', 'page') : $(id).removeAttribute('aria-current');
 }
 
@@ -315,20 +315,20 @@ function complete(r) {
 Store.on.data = () => repaint();
 Store.on.blocked = () => toast("This browser is blocking storage, so progress won't be kept.");
 
-/* ---------- Views: #raid, #quiz-raid, #browse, #objectives, #obj-2, #obj-2-2, #review ---------- */
+/* ---------- Views: #raid, #quiz-raid, #browse, #objectives, #obj-2, #obj-2-2, #review, #account ---------- */
 function repaint() {
   paintNav();
   if (view === 'card') drawCard(); else if (view === 'browse') drawList(); else if (view === 'objectives') paintObjectives(); else if (view === 'section') paintSection(); else if (view === 'review') drawReview();
 }
-const VIEWS = { card: 'cardView', quiz: 'quizView', browse: 'browseView', objectives: 'objView', section: 'secView', review: 'revView' };
+const VIEWS = { card: 'cardView', quiz: 'quizView', browse: 'browseView', objectives: 'objView', section: 'secView', review: 'revView', account: 'accView' };
 function route() {
   const h = location.hash.slice(1).toLowerCase(), was = view;
   if (was === 'browse') listY = lastY;
   const o = h.match(/^obj-(\d)(?:-(\d+))?$/), s = o?.[2] && SECTIONS.find(x => x.id === `${o[1]}.${o[2]}`);
-  view = h === 'browse' ? 'browse' : h === 'review' ? 'review' : s ? 'section' : o || h === 'objectives' ? 'objectives' : h.startsWith('quiz-') && byId[h.slice(5)] ? 'quiz' : 'card';
+  view = h === 'browse' ? 'browse' : h === 'review' ? 'review' : h === 'account' ? 'account' : s ? 'section' : o || h === 'objectives' ? 'objectives' : h.startsWith('quiz-') && byId[h.slice(5)] ? 'quiz' : 'card';
   for (const v in VIEWS) $(VIEWS[v]).hidden = v !== view;
   document.querySelectorAll('dialog[open]').forEach(d => d.close());
-  const title = view === 'review' ? 'Review' : view === 'objectives' || view === 'section' ? 'Objectives' : 'Flashcards';
+  const title = view === 'review' ? 'Review' : view === 'account' ? 'Account' : view === 'objectives' || view === 'section' ? 'Objectives' : 'Flashcards';
   $('title').textContent = title; document.title = title === 'Flashcards' ? 'A+ acronym flashcards' : `${title} - A+ Core 1`;
   $('wrap').classList.toggle('wide', title !== 'Flashcards');
   $('top').hidden = title !== 'Flashcards'; $('top').textContent = view === 'card' ? 'Browse all' : 'Back to card';
@@ -342,6 +342,7 @@ function route() {
     hit = '';
   }
   else if (view === 'review') { drawReview(); scrollTo(0, 0); }
+  else if (view === 'account') scrollTo(0, 0);
   else { const c = byId[h] || cur, same = c === cur && was === 'quiz'; setCard(c); if (same) flip(true, false); scrollTo(0, 0); }
   paintNav();
 }
@@ -349,4 +350,5 @@ addEventListener('scroll', () => { if (view === 'browse') lastY = scrollY; }, { 
 history.scrollRestoration = 'manual';
 addEventListener('hashchange', route);
 route();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
