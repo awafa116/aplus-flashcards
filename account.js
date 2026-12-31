@@ -14,23 +14,27 @@ if (!window.FB) { $('accLoad').textContent = "Sign-in couldn't load. Check your 
 
 const limit = (job, ms = 15000) => { let t; return Promise.race([job, new Promise((_, no) => t = setTimeout(() => no(new Error('timeout')), ms))]).finally(() => clearTimeout(t)); };
 const app = FB.initializeApp(CONFIG);
-// Firebase remembers who is signed in on this device; progress itself is never stored here.
-// Some browsers block or lose that storage. Signing in must still work then, so the session is
-// kept in memory instead, until the page is closed.
+// Only the sign-in session is kept in the browser, so people stay signed in until they sign out
+// or clear their browser data. Progress itself is never stored here. localStorage comes first
+// because IndexedDB, Firebase's default, loses the session in some browsers; it stays in the
+// list as a second choice and to carry over sessions from earlier versions. If a browser
+// refuses both, signing in still works, but only until the page is closed.
 let forgetful = false;
 const kept = new Map();
-class Session extends FB.indexedDBLocalPersistence {
+const sturdy = Base => class extends Base {
   async #safely(job, spare) {
     try { return await limit(job(), 4000); } catch (e) { console.warn('Sign-in storage failed:', e.message); return spare; }
   }
+  async _isAvailable() { return this.#safely(async () => super._isAvailable(), false); }
   async _set(k, v) {
-    const ok = await this.#safely(() => super._set(k, v).then(() => true), false);
-    if (ok) kept.delete(k); else { kept.set(k, v); if (k.includes(':authUser:')) forgetful = true; }
+    const ok = await this.#safely(async () => { await super._set(k, v); return true; }, false);
+    if (k.includes(':authUser:')) forgetful = !ok;
+    if (ok) kept.delete(k); else kept.set(k, v);
   }
-  async _get(k) { return kept.has(k) ? kept.get(k) : this.#safely(() => super._get(k), null); }
-  async _remove(k) { kept.delete(k); forgetful = false; await this.#safely(() => super._remove(k)); }
-}
-const auth = FB.initializeAuth(app, { persistence: Session });
+  async _get(k) { return kept.has(k) ? kept.get(k) : this.#safely(async () => super._get(k), null); }
+  async _remove(k) { kept.delete(k); await this.#safely(async () => super._remove(k)); }
+};
+const auth = FB.initializeAuth(app, { persistence: [sturdy(FB.browserLocalPersistence), sturdy(FB.indexedDBLocalPersistence)] });
 const db = FB.getFirestore(app);
 let user = null, creating = false, checkedAt = 0, loading = null;
 
@@ -151,5 +155,5 @@ $('askForm').onsubmit = e => {
 };
 
 mode(false);
-FB.onAuthStateChanged(auth, u => { user = u; checkedAt = 0; loading = null; Store.reset(u ? 'loading' : 'guest'); if (u) load(); paint(); });
+FB.onAuthStateChanged(auth, u => { user = u; checkedAt = 0; if (u) navigator.storage?.persist?.().catch(() => {}); loading = null; Store.reset(u ? 'loading' : 'guest'); if (u) load(); paint(); });
 })();
